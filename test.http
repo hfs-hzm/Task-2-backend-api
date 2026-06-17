@@ -1,0 +1,196 @@
+@base = http://localhost:3000/api/v1
+@key = decodelabs_secret_2024
+
+### ─── Health Check ────────────────────────────────────────
+GET {{base}}
+
+### ─── Auth ───────────────────────────────────────────────
+
+### Get token (admin)
+POST {{base}}/auth/token
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+###
+
+### Get token (user)
+POST {{base}}/auth/token
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "user123"
+}
+
+###
+
+### Auth status check
+GET {{base}}/auth/status
+x-api-key: {{key}}
+
+### ─── Users ───────────────────────────────────────────────
+
+### Get all users
+GET {{base}}/users
+
+###
+
+### Filter by role
+GET {{base}}/users?role=admin
+
+###
+
+### Search users
+GET {{base}}/users?search=alice
+
+###
+
+### Get user by ID
+GET {{base}}/users/1
+
+###
+
+### Get non-existent user (404)
+GET {{base}}/users/999
+
+###
+
+### Create user
+POST {{base}}/users
+Content-Type: application/json
+x-api-key: {{key}}
+
+{
+  "name": "Hafsa Zaman",
+  "email": "hafsa@example.com",
+  "role": "user"
+}
+
+###
+
+### Create user — validation error (bad email)
+POST {{base}}/users
+Content-Type: application/json
+x-api-key: {{key}}
+
+{
+  "name": "A",
+  "email": "not-an-email"
+}
+
+###
+
+### Update user
+PUT {{base}}/users/1
+Content-Type: application/json
+x-api-key: {{key}}
+
+{
+  "name": "Alice Updated"
+}
+
+###
+
+### Delete user (admin role required)
+DELETE {{base}}/users/2
+x-api-key: {{key}}
+x-user-role: admin
+
+###
+
+### Delete user — forbidden (not admin)
+DELETE {{base}}/users/2
+x-api-key: {{key}}
+x-user-role: user
+
+### ─── Products ────────────────────────────────────────────
+
+### Get all products
+GET {{base}}/products
+
+###
+
+### Filter by category
+GET {{base}}/products?category=electronics
+
+###
+
+### Filter by price range
+GET {{base}}/products?minPrice=20&maxPrice=60
+
+###
+
+### Search products
+GET {{base}}/products?search=keyboard
+
+###
+
+### Get product by ID
+GET {{base}}/products/1
+
+###
+
+### Create product
+POST {{base}}/products
+Content-Type: application/json
+x-api-key: {{key}}
+
+{
+  "name": "USB-C Hub",
+  "price": 34.99,
+  "category": "electronics",
+  "stock": 75
+}
+
+###
+
+### Create product — validation error (negative price)
+POST {{base}}/products
+Content-Type: application/json
+x-api-key: {{key}}
+
+{
+  "name": "Bad Product",
+  "price": -5,
+  "category": "test"
+}
+
+###
+
+### Update product
+PUT {{base}}/products/1
+Content-Type: application/json
+x-api-key: {{key}}
+
+{
+  "price": 44.99,
+  "stock": 100
+}
+
+###
+
+### Delete product
+DELETE {{base}}/products/3
+x-api-key: {{key}}
+x-user-role: admin
+
+###
+
+### Unauthorized request (no key)
+POST {{base}}/products
+Content-Type: application/json
+
+{
+  "name": "Should Fail",
+  "price": 10,
+  "category": "test"
+}
+
+###
+
+### 404 — unknown route
+GET {{base}}/unknown-route
